@@ -1,0 +1,42 @@
+# 依赖目录（已经在容器内重新安装）
+node_modules
+
+# 构建产物（会在容器内重新生成）
+dist
+
+# 环境变量文件（包含敏感信息）
+.env
+.env.local
+.env.*.local
+
+# Git 相关
+.git
+.gitignore
+
+# IDE 配置
+.vscode
+.idea
+*.swp
+*.swo
+
+# 日志文件
+logs
+*.log
+npm-debug.log*
+
+# 测试文件
+test
+coverage
+.nyc_output
+
+# Docker 相关
+Dockerfile
+.dockerignore
+
+# 文档
+README.md
+*.md
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
