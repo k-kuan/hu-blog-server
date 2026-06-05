@@ -3,6 +3,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserModule } from './modules/user/user.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { AuthModule } from './auth/auth.module';
+import { AiChatModule } from './modules/ai-chat/ai-chat.module';
+import { WechatModule } from './modules/wechat/wechat.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { AuthModule } from './auth/auth.module';
     UserModule,
     BlogModule,
     AuthModule,
+    AiChatModule,
+    WechatModule,
   ],
   controllers: [],
   providers: [],
