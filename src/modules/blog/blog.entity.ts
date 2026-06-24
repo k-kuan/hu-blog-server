@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
 import { User } from '../user/user.entity';
 
 @Entity()
@@ -6,16 +6,16 @@ export class Blog {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ charset: 'utf8mb4' })
+  @Column({ length: 200, charset: 'utf8mb4' })
   title: string;
 
-  @Column({ charset: 'utf8mb4' })
+  @Column({ type: 'longtext', charset: 'utf8mb4' })
   content: string;
 
-  @Column({ default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn()
   createdAt: Date;
 
-  @Column({ default: () => 'CURRENT_TIMESTAMP' })
+  @UpdateDateColumn()
   updatedAt: Date;
 
   @ManyToOne(() => User, (user) => user.blogs)

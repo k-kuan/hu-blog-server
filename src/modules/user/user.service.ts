@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
@@ -11,11 +11,17 @@ export class UserService {
   ) {}
 
   async findAll(): Promise<User[]> {
-    return this.usersRepository.find();
+    return this.usersRepository.find({
+      relations: ['blogs'],
+    });
   }
 
   async findOne(id: number): Promise<User> {
-    return this.usersRepository.findOneBy({ id });
+    const user = await this.usersRepository.findOneBy({ id });
+    if (!user) {
+      throw new NotFoundException('用户不存在');
+    }
+    return user;
   }
 
   async findByUsername(username: string): Promise<User | null> {
@@ -33,7 +39,11 @@ export class UserService {
 
   async update(id: number, user: Partial<User>): Promise<User> {
     await this.usersRepository.update(id, user);
-    return this.usersRepository.findOneBy({ id });
+    const updated = await this.usersRepository.findOneBy({ id });
+    if (!updated) {
+      throw new NotFoundException('用户不存在');
+    }
+    return updated;
   }
 
   async delete(id: number): Promise<void> {

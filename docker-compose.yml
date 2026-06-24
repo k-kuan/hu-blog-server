@@ -6,16 +6,21 @@ services:
     container_name: hbs-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root123456
-      MYSQL_DATABASE: hu_blog
-      MYSQL_USER: hbs_user
-      MYSQL_PASSWORD: 123456
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root123456}
+      MYSQL_DATABASE: ${DB_NAME:-hu_blog}
+      MYSQL_USER: ${DB_USER:-hbs_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-123456}
     ports:
-      - "3306:3306"
+      - "${DB_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
       - hbs-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   hu-blog-server:
     image: hu-blog-server:latest
@@ -23,15 +28,18 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      DB_HOST: hbs-mysql
-      DB_PORT: 3306
-      DB_USER: hbs_user
-      DB_PASSWORD: 123456
-      DB_NAME: hu_blog
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-hbs_user}
+      DB_PASSWORD: ${DB_PASSWORD:-123456}
+      DB_NAME: ${DB_NAME:-hu_blog}
+      JWT_SECRET: ${JWT_SECRET}
+      WECHAT_TOKEN: ${WECHAT_TOKEN:-hujie}
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     networks:
       - hbs-network
 
@@ -43,6 +51,8 @@ services:
       - "8090:80"
     networks:
       - hbs-network
+    profiles:
+      - with-frontend
 
 networks:
   hbs-network:

@@ -1,5 +1,6 @@
-import { Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, ConflictException, UnauthorizedException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { User } from '../user/user.entity';
@@ -9,10 +10,13 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User)
     private usersRepository: Repository<User>,
     private jwtService: JwtService,
+    private configService: ConfigService,
   ) {}
 
   async register(registerDto: RegisterDto): Promise<{ success: boolean; message: string }> {
@@ -41,6 +45,7 @@ export class AuthService {
     });
 
     await this.usersRepository.save(newUser);
+    this.logger.log(`新用户注册: ${username}`);
 
     return { success: true, message: '注册成功' };
   }
@@ -60,13 +65,11 @@ export class AuthService {
       throw new UnauthorizedException('邮箱或密码错误');
     }
 
-    // 生成 JWT 令牌，过期时间为 7 天
+    // 生成 JWT 令牌
     const payload = { sub: user.id, username: user.username, email: user.email };
-    const accessToken = this.jwtService.sign(payload, {
-      secret: 'your-secret-key',
-      expiresIn: '7d',
-    });
+    const accessToken = this.jwtService.sign(payload);
 
+    this.logger.log(`用户登录: ${user.username}`);
     return { access_token: accessToken };
   }
 }
