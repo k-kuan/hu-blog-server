@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { AiChatModule } from './modules/ai-chat/ai-chat.module';
 import { WechatModule } from './modules/wechat/wechat.module';
 import { HealthModule } from './health/health.module';
+import { DemoModule } from './modules/demo/demo.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
@@ -56,6 +57,7 @@ import appConfig from './config/app.config';
     AiChatModule,
     WechatModule,
     HealthModule,
+    DemoModule,
   ],
   controllers: [],
   providers: [
