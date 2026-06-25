@@ -1,13 +1,25 @@
 import { Controller, Post, Body, Res, UseGuards, Req, HttpStatus } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
 import { Response } from 'express';
 import { AiChatService } from './ai-chat.service';
 import { AiChatRequestDto } from './ai-chat.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+/** AI Chat - AI聊天 */
+@ApiBearerAuth('JWT-auth')
 @Controller('api/v1/ai/chat')
 export class AiChatController {
   constructor(private readonly aiChatService: AiChatService) {}
 
+  /**
+   * AI 流式对话（SSE）
+   *
+   * SSE 事件类型：
+   * - `event: status`  — 状态更新
+   * - `event: content` — 内容块（逐字流式）
+   * - `event: error`   — 错误
+   * - `event: done`    — 完成
+   */
   @Post('stream')
   @UseGuards(JwtAuthGuard)
   async streamChat(

@@ -2,16 +2,14 @@ import { Controller, Get, Query, Res, Req, HttpStatus, Logger } from '@nestjs/co
 import { Request, Response } from 'express';
 import { WechatService } from './wechat.service';
 
+/** WeChat - 微信 */
 @Controller('wechat')
 export class WechatController {
   private readonly logger = new Logger(WechatController.name);
 
   constructor(private readonly wechatService: WechatService) {}
 
-  /**
-   * 微信服务号测试号接口配置信息验证
-   * GET /wechat?signature=xxx&timestamp=xxx&nonce=xxx&echostr=xxx
-   */
+  /** 微信公众平台服务器配置验证 */
   @Get()
   verify(
     @Query('signature') signature: string,

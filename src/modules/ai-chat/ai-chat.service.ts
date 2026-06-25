@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AiChatRequestDto, StatusEvent, ContentEvent, ErrorEvent, DoneEvent } from './ai-chat.dto';
+import { AiChatRequestDto, StatusEvent, ContentEvent, ErrorEvent, DoneEvent, ThinkEvent } from './ai-chat.dto';
 
 interface Session {
   id: string;
@@ -76,12 +76,27 @@ export class AiChatService {
 
     await this.delay(500);
 
-    // yield this.formatSseEvent('status', {
-    //   code: 0,
-    //   sessionId,
-    //   message: '',
-    //   type: 'generate',
-    // });
+    // ========== 模拟深度思考过程（think 事件） ==========
+    const thinkSteps = [
+      '正在分析用户问题意图...',
+      '根据问题类型，初步判断需要检索设备告警、趋势分析相关数据...',
+      '结合历史会话上下文，识别到用户关注的是"最近一周"的时间范围...',
+      '检索到相关设备告警数据共 156 条，正在筛选关键信息...',
+      '正在进行趋势分析和数据聚合，计算环比变化率...',
+      '已生成分析结论，准备输出最终回答。',
+    ];
+
+    for (let i = 0; i < thinkSteps.length; i++) {
+      yield this.formatSseEvent('think', {
+        code: 0,
+        sessionId,
+        isthinking: true,
+        think: thinkSteps[i],
+        result: '',
+      } as ThinkEvent);
+      await this.delay(200 + Math.random() * 300);
+    }
+    // ========== 思考过程结束 ==========
 
     const response = this.generateMockResponse(request.content);
 

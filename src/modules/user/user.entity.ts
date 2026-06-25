@@ -10,6 +10,7 @@ export class User {
   @Column({ length: 20 })
   username: string;
 
+  /** @Exclude 会触发 Swagger 插件自动隐藏此字段 */
   @Column()
   @Exclude()
   password: string;
