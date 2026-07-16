@@ -11,10 +11,13 @@ import { AiChatModule } from './modules/ai-chat/ai-chat.module';
 import { WechatModule } from './modules/wechat/wechat.module';
 import { HealthModule } from './health/health.module';
 import { DemoModule } from './modules/demo/demo.module';
+import { StompModule } from './modules/stomp/stomp.module';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
 import appConfig from './config/app.config';
+import sslConfig from './config/ssl.config';
+import stompConfig from './config/stomp.config';
 
 @Module({
   imports: [
@@ -22,7 +25,7 @@ import appConfig from './config/app.config';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
-      load: [databaseConfig, jwtConfig, appConfig],
+      load: [databaseConfig, jwtConfig, appConfig, sslConfig, stompConfig],
     }),
     // 数据库
     TypeOrmModule.forRootAsync({
@@ -58,6 +61,7 @@ import appConfig from './config/app.config';
     WechatModule,
     HealthModule,
     DemoModule,
+    StompModule,
   ],
   controllers: [],
   providers: [

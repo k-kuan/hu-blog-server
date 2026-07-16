@@ -1,12 +1,44 @@
 import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe, Logger, ClassSerializerInterceptor } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ConfigService } from '@nestjs/config';
+import { WsAdapter } from '@nestjs/platform-ws';
+import * as fs from 'fs';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  // SSL 配置（需要在工厂外部读取，因为在 AppModule 初始化前 ConfigService 不可用）
+  const sslEnabled = process.env.SSL_ENABLED === 'true';
+  let httpsOptions: { key: Buffer; cert: Buffer; ca?: Buffer } | undefined;
+
+  if (sslEnabled) {
+    const sslKeyPath = process.env.SSL_KEY_PATH || '';
+    const sslCertPath = process.env.SSL_CERT_PATH || '';
+    const sslCaPath = process.env.SSL_CA_PATH || '';
+
+    if (!sslKeyPath || !sslCertPath) {
+      Logger.error('SSL_ENABLED=true 但 SSL_KEY_PATH 或 SSL_CERT_PATH 未设置', '', 'Bootstrap');
+      process.exit(1);
+    }
+
+    httpsOptions = {
+      key: fs.readFileSync(sslKeyPath),
+      cert: fs.readFileSync(sslCertPath),
+    };
+
+    if (sslCaPath) {
+      httpsOptions.ca = fs.readFileSync(sslCaPath);
+    }
+
+    Logger.log('HTTPS/WSS 已启用', 'Bootstrap');
+  }
+
+  const app = await NestFactory.create(AppModule, { httpsOptions });
   const logger = new Logger('Bootstrap');
+
+  // 使用 WebSocket (ws) 适配器 — 支持 STOMP 协议
+  app.useWebSocketAdapter(new WsAdapter(app));
 
   // 全局 API 前缀
   app.setGlobalPrefix('');
@@ -60,10 +92,17 @@ async function bootstrap() {
     },
   });
 
-  const port = process.env.PORT || 3000;
-  await app.listen(port);
-  logger.log(`Server running on http://localhost:${port}`);
-  logger.log(`Swagger docs: http://localhost:${port}/api-docs`);
+  const configService = app.get(ConfigService);
+  const port = configService.get('app.port') || process.env.PORT || 3000;
+  const protocol = sslEnabled ? 'https' : 'http';
+  const wsProtocol = sslEnabled ? 'wss' : 'ws';
+  const stompEndpoint = configService.get('stomp.endpoint') || '/ws';
+
+  await app.listen(port, '0.0.0.0');
+  logger.log(`服务器运行在 ${protocol}://localhost:${port}`);
+  logger.log(`Swagger 文档: ${protocol}://localhost:${port}/api-docs`);
+  logger.log(`STOMP WebSocket: ${wsProtocol}://localhost:${port}${stompEndpoint}`);
+  logger.log(`SSL/TLS: ${sslEnabled ? '已启用' : '已禁用'}`);
 }
 
 bootstrap();
